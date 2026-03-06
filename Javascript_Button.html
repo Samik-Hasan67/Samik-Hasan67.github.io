@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Clicker Game v.1.08.2</title>
+	<style>
+		.btn1{
+			text-decoration: none;
+			background: midnightblue;
+			font-family: verdana, sans-serif;
+			color: white;
+			border-radius: 10px;
+			padding: 10px;
+			margin-top: 13px;
+			transition: all 0.1s ease;
+		}
+		.btn1:active {
+			transform: scale(0.95);
+			background: #141459;
+		}
+		.btn1:hover {
+			cursor: pointer;
+		}
+		.fullbody{
+			font-family: verdana, sans-serif;
+			font-size: 20px;
+		}
+	</style>
+</head>
+<body style="background-color: rgb(98,193,229);" class="fullbody">
+	<script>
+	let clicks = 0;
+	let multiplier = 1;
+	let autoClickers = 1;
+	let win = false;
+	let timeSeconds = 0;
+	let timeMinutes = 0;
+	function Update_Screen() {
+		document.getElementById('Clicks').innerText = `Score: ${clicks}`;
+		document.getElementById('Power').innerText = `Click Power: ${multiplier}`;
+		document.getElementById('Auto').innerText = `Auto Clicker Power: ${autoClickers-1}`;
+		document.getElementById('Cost').innerText = `Upgrade Cost: ${(multiplier**2)*10}`;
+		document.getElementById('AutoCost').innerText = `Auto Upgrade Cost: ${(autoClickers**2)*50}`;
+		showTime()
+		Is_Game_Won()
+	}
+	setInterval(() => {
+		Update_Screen();
+	}, 41.67) //41.67 ms is 24 FPS
+	setInterval(() => {
+		timeSeconds = (timeSeconds+1)%60;
+	}, 1000)
+	setInterval(() => {
+		timeMinutes ++;
+	}, 60000)
+	function showTime(){
+		if (timeSeconds<10){
+            document.getElementById('timer').innerText = `${timeMinutes}:0${timeSeconds}`;
+        }
+        else{
+            document.getElementById('timer').innerText = `${timeMinutes}:${timeSeconds}`;
+        }
+    }
+	function Is_Game_Won() {
+		if (clicks>=1e5 && !win) {
+			document.getElementById('Win?').innerText = `🏆 You Win!`;
+			alert(`🏆 YOU WON THE GAME IN ${timeMinutes} MINUTES AND ${timeSeconds} SECONDS!!!`);
+			win = true;
+		}
+	}
+	function Add_Clicks() {
+		clicks+=multiplier;
+	}
+	function Add_Multiplier() {
+		if (clicks>=((multiplier**2)*10)) {
+			++multiplier;
+			clicks -= ((multiplier-1)**2)*10;
+		}
+	}
+	function Buy_Auto() {
+		if (clicks >= ((autoClickers**2)*50)) {
+			autoClickers++;
+			clicks -= ((autoClickers-1)**2)*50;
+		}
+	}
+	setInterval(() => {
+		clicks += (autoClickers-1);
+	}, 1000);
+	function Reset() {
+		clicks = 0;
+  		multiplier = 1;
+  		autoClickers = 1;
+        timeSeconds = 0;
+        timeMinutes = 0;
+        win = false;
+   		document.getElementById('Win?').innerText = ``;
+	}
+	</script>
+
+	<button type="button" class="btn1" onclick="Add_Clicks()">Increase Your Score!</button>
+	<button type="button" class="btn1" onclick="Add_Multiplier()">Increase Your Click Power!</button>
+	<button type="button" class="btn1" onclick="Buy_Auto()">Buy An Auto Clicker!</button>
+	<button type="button" style="margin-right: 500px;" class="btn1" onclick="Reset()">Reset</button><span id="timer">0:00</span>
+	<p id="Clicks">Score: 0</p>
+	<p id="Power">Click Power: 1</p>
+	<p id="Auto">Auto Clicker Power: 0</p>
+	<p id="Cost">Upgrade Cost: 10</p>
+	<p id="AutoCost">Auto Upgrade Cost: 50</p>
+	<p id="Win?" style="text-align: center; font-size: 50px;"></p>
+</body>
+</html>
